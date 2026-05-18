@@ -1,0 +1,13 @@
+{
+  "name": "refrigerator-15",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Step 1 refrigerator image ingredient recognition web app using OpenRouter.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

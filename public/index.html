@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Refrigerator 15</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="app">
+      <section class="hero">
+        <p class="eyebrow">Step 1 + Step 2 + Step 3</p>
+        <h1>냉장고 사진에서 재료를 찾고 레시피 저장하기</h1>
+        <p>
+          이미지는 <code>google/gemma-3-27b-it:free</code>, 레시피는
+          <code>deepseek/deepseek-chat-v3.1:free</code> 모델을 기본값으로 사용합니다.
+        </p>
+      </section>
+
+      <section id="profilePanel" class="panel">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Step 3</p>
+            <h2>사용자 프로필</h2>
+          </div>
+          <button id="applyProfileButton" type="button" class="secondary">추천 조건에 적용</button>
+        </div>
+
+        <div class="profile-grid">
+          <label>
+            닉네임
+            <input id="profileNicknameInput" type="text" placeholder="예: 냉장고요리러">
+          </label>
+          <label>
+            선호 요리
+            <input id="profileFavoriteCuisinesInput" type="text" placeholder="예: 한식, 일식">
+          </label>
+          <label>
+            알레르기
+            <input id="profileAllergiesInput" type="text" placeholder="예: 땅콩, 새우">
+          </label>
+          <label>
+            식단 제한
+            <input id="profileDietaryRestrictionsInput" type="text" placeholder="예: 저당, 채식">
+          </label>
+          <label>
+            선호 최대 조리 시간(분)
+            <input id="profileMaxCookingTimeInput" type="number" min="5" step="5" placeholder="30">
+          </label>
+          <label>
+            선호 난이도
+            <select id="profileDifficultyInput">
+              <option value="">상관없음</option>
+              <option value="easy">쉬움</option>
+              <option value="medium">보통</option>
+              <option value="hard">어려움</option>
+            </select>
+          </label>
+          <label>
+            제외하고 싶은 재료
+            <input id="profileExcludedIngredientsInput" type="text" placeholder="예: 고수, 매운 양념">
+          </label>
+        </div>
+
+        <div class="actions">
+          <button id="saveProfileButton" type="button">프로필 저장</button>
+        </div>
+        <div id="profileStatus" class="status" role="status"></div>
+      </section>
+
+      <section class="panel">
+        <div class="upload-grid">
+          <div>
+            <label class="file-label" for="imageInput">냉장고 사진 선택</label>
+            <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp">
+            <p class="hint">이미지는 브라우저에서 축소된 뒤 서버로 전송됩니다. API 키는 서버에서만 사용됩니다.</p>
+            <button id="analyzeButton" type="button" disabled>재료 인식하기</button>
+          </div>
+          <div class="preview-box">
+            <img id="previewImage" alt="업로드한 냉장고 사진 미리보기">
+            <p id="emptyPreview">아직 선택된 이미지가 없습니다.</p>
+          </div>
+        </div>
+        <div id="status" class="status" role="status"></div>
+      </section>
+
+      <section id="resultPanel" class="panel hidden">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">인식 결과</p>
+            <h2>재료 목록 검토</h2>
+          </div>
+          <button id="addIngredientButton" type="button" class="secondary">재료 추가</button>
+        </div>
+
+        <p id="summary" class="summary"></p>
+        <div id="warnings" class="warnings"></div>
+        <div id="ingredients" class="ingredients"></div>
+
+        <div class="actions">
+          <button id="saveForStep2Button" type="button">Step 2로 전달할 목록 저장</button>
+        </div>
+      </section>
+
+      <section id="recipePanel" class="panel">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Step 2</p>
+            <h2>인식된 재료로 레시피 추천</h2>
+          </div>
+          <button id="loadStep1Button" type="button" class="secondary">Step 1 재료 불러오기</button>
+        </div>
+
+        <div class="recipe-layout">
+          <div>
+            <label>
+              재료 목록
+              <textarea id="recipeIngredientsInput" rows="8" placeholder="예: 계란 6개, 양파 1개, 우유 1팩"></textarea>
+            </label>
+            <p class="hint">Step 1에서 저장한 재료가 있으면 자동으로 불러옵니다. 직접 수정해도 됩니다.</p>
+          </div>
+
+          <div class="preference-grid">
+            <label>
+              최대 조리 시간(분)
+              <input id="maxCookingTimeInput" type="number" min="5" step="5" placeholder="30">
+            </label>
+            <label>
+              선호 난이도
+              <select id="difficultyInput">
+                <option value="">상관없음</option>
+                <option value="easy">쉬움</option>
+                <option value="medium">보통</option>
+                <option value="hard">어려움</option>
+              </select>
+            </label>
+            <label>
+              식단 제한
+              <input id="dietaryRestrictionsInput" type="text" placeholder="예: 저당, 채식">
+            </label>
+            <label>
+              알레르기
+              <input id="allergiesInput" type="text" placeholder="예: 땅콩, 새우">
+            </label>
+            <label>
+              먹고 싶은 요리 종류
+              <input id="preferredCuisineInput" type="text" placeholder="예: 한식, 국물 요리">
+            </label>
+            <label>
+              제외할 재료
+              <input id="excludedIngredientsInput" type="text" placeholder="예: 고수, 매운 양념">
+            </label>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="generateRecipesButton" type="button">레시피 추천받기</button>
+        </div>
+        <div id="recipeStatus" class="status" role="status"></div>
+      </section>
+
+      <section id="recipeResultPanel" class="panel hidden">
+        <div>
+          <p class="eyebrow">추천 결과</p>
+          <h2>추천 레시피</h2>
+        </div>
+        <div id="recipeNotes" class="warnings"></div>
+        <div id="recipes" class="recipes"></div>
+      </section>
+
+      <section id="savedRecipesPanel" class="panel">
+        <div>
+          <p class="eyebrow">Step 3</p>
+          <h2>저장한 레시피</h2>
+        </div>
+
+        <div class="saved-filter-grid">
+          <label>
+            키워드 검색
+            <input id="savedSearchInput" type="text" placeholder="레시피명, 재료, 메모 검색">
+          </label>
+          <label>
+            최대 조리 시간(분)
+            <input id="savedMaxTimeInput" type="number" min="5" step="5">
+          </label>
+          <label>
+            난이도
+            <select id="savedDifficultyInput">
+              <option value="">전체</option>
+              <option value="easy">쉬움</option>
+              <option value="medium">보통</option>
+              <option value="hard">어려움</option>
+            </select>
+          </label>
+          <label>
+            사용 재료
+            <input id="savedIngredientInput" type="text" placeholder="예: 계란">
+          </label>
+          <label class="checkbox-label">
+            <input id="savedFavoriteOnlyInput" type="checkbox">
+            즐겨찾기만 보기
+          </label>
+        </div>
+
+        <div id="savedRecipes" class="recipes"></div>
+        <div id="savedRecipesStatus" class="status" role="status"></div>
+      </section>
+    </main>
+
+    <template id="ingredientTemplate">
+      <article class="ingredient-card">
+        <div class="card-header">
+          <strong class="card-title">재료</strong>
+          <button type="button" class="danger remove-button">삭제</button>
+        </div>
+        <label>
+          한국어 재료명
+          <input data-field="displayName" type="text">
+        </label>
+        <label>
+          영문명
+          <input data-field="name" type="text">
+        </label>
+        <label>
+          카테고리
+          <input data-field="category" type="text">
+        </label>
+        <label>
+          추정 수량
+          <input data-field="estimatedQuantity" type="text">
+        </label>
+        <label>
+          신뢰도
+          <input data-field="confidence" type="number" min="0" max="1" step="0.01">
+        </label>
+        <label>
+          상태 메모
+          <textarea data-field="conditionNote" rows="2"></textarea>
+        </label>
+      </article>
+    </template>
+
+    <template id="recipeTemplate">
+      <article class="recipe-card">
+        <div class="card-header">
+          <div>
+            <strong class="recipe-title">레시피</strong>
+            <p class="recipe-summary"></p>
+          </div>
+          <span class="badge recipe-difficulty"></span>
+        </div>
+        <dl class="recipe-meta">
+          <div>
+            <dt>예상 시간</dt>
+            <dd class="recipe-time"></dd>
+          </div>
+          <div>
+            <dt>인분</dt>
+            <dd class="recipe-servings"></dd>
+          </div>
+        </dl>
+        <div class="tag-group">
+          <div>
+            <strong>사용 재료</strong>
+            <div class="used-tags tags"></div>
+          </div>
+          <div>
+            <strong>추가 필요</strong>
+            <div class="missing-tags tags"></div>
+          </div>
+        </div>
+        <p class="recipe-reason"></p>
+        <details>
+          <summary>조리 순서와 팁 보기</summary>
+          <ol class="recipe-steps"></ol>
+          <p class="recipe-nutrition"></p>
+          <p class="recipe-substitutions"></p>
+          <p class="recipe-storage"></p>
+        </details>
+        <label>
+          저장 메모
+          <textarea class="recipe-memo" rows="2" placeholder="예: 다음에는 대파 추가하기"></textarea>
+        </label>
+        <button type="button" class="secondary save-recipe-button">레시피 저장하기</button>
+      </article>
+    </template>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
